@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scholarly Study Hub | 跨學制智慧學習與成績提升平台</title>
+    <meta name="description" content="Scholarly Study Hub 結合費曼學習法、主動回憶記憶卡、HKDSE/IB/GPA 跨學制成績計算機與 4 小時專注計時器，幫助學生全面提升真實考試成績。">
+    <meta name="keywords" content="Scholarly Study Hub, 學習網站, 提升成績, HKDSE 成績計算, IB GPA, 費曼學習法, 主動回憶, 番茄鐘計時器, AI 導師">
+    <meta name="robots" content="index, follow">
+    <meta name="theme-color" content="#1e3a8a">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%231e3a8a'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-size='34'%3E%F0%9F%8E%93%3C/text%3E%3C/svg%3E">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Inter"', '"Noto Sans TC"', 'sans-serif'],
+                        display: ['"Inter"', '"Noto Sans TC"', 'sans-serif']
+                    },
+                    colors: {
+                        surface: {
+                            50: '#ffffff',
+                            100: '#f8fafc',
+                            200: '#f1f5f9',
+                            300: '#e2e8f0',
+                            800: '#1e293b',
+                            900: '#0f172a',
+                            950: '#020617'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Inter', 'Noto Sans TC', sans-serif;
+            background-image: radial-gradient(rgba(30, 58, 138, 0.08) 1px, transparent 0);
+            background-size: 24px 24px;
+        }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(100, 116, 139, 0.35); border-radius: 9999px; }
+    </style>
+</head>
+<body class="bg-surface-100 text-slate-900 dark:bg-surface-950 dark:text-slate-100 min-h-screen pb-24 md:pb-10 transition-colors duration-300">
+
+    <!-- Top Navigation Header -->
+    <header class="sticky top-0 z-40 bg-surface-50/95 dark:bg-surface-900/95 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 shadow-sm">
+        <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+                <div id="house-crest" class="w-10 h-10 rounded-xl bg-blue-900 text-blue-100 flex items-center justify-center shadow-md border border-blue-400/30 shrink-0">
+                    <i data-lucide="graduation-cap" class="w-5 h-5"></i>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h1 class="text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-white leading-tight" data-i18n="appTitle">Scholarly Study Hub</h1>
+                        <span id="autosave-badge" class="hidden sm:inline-flex items-center gap-1 text-[11px] px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/25 transition-all">
+                            <i data-lucide="check-circle-2" class="w-3 h-3"></i>
+                            <span data-i18n="autoSaved">已自動保存</span>
+                        </span>
+                    </div>
+                    <p id="header-subtitle" class="text-xs text-slate-500 dark:text-slate-400 truncate max-w-[190px] sm:max-w-xs" data-i18n="appSubtitle">實證學習科學 × 跨學制成績提升</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+                <button onclick="openOnboardingModal()" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-blue-600/10 hover:bg-blue-600/20 dark:bg-blue-500/20 dark:hover:bg-blue-500/30 text-blue-900 dark:text-blue-200 border border-blue-600/25 transition">
+                    <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i>
+                    <span id="header-profile-label" data-i18n="profileBtnDefault">學制與目標</span>
+                </button>
+
+                <select id="lang-select" onchange="changeLanguage(this.value)" aria-label="Language" class="px-2 py-1.5 rounded-xl text-xs font-semibold bg-surface-100 dark:bg-surface-800 border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-100 focus:outline-none">
+                    <option value="zh-TW">繁體中文</option>
+                    <option value="zh-CN">简体中文</option>
+                    <option value="en">English</option>
+                </select>
+
+                <select id="house-select" onchange="changeHouse(this.value)" aria-label="Theme Color" class="hidden sm:block px-2 py-1.5 rounded-xl text-xs font-semibold bg-surface-100 dark:bg-surface-800 border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-100 focus:outline-none">
+                    <option value="navy">📘 學院深藍</option>
+                    <option value="emerald">📗 森林翠綠</option>
+                    <option value="crimson">📕 經典酒紅</option>
+                    <option value="amber">📙 暖陽琥珀</option>
+                </select>
+
+                <div class="flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-amber-500/15 dark:bg-amber-400/20 border border-amber-500/30 text-amber-900 dark:text-amber-200 text-xs font-bold">
+                    <i data-lucide="trophy" class="w-3.5 h-3.5 text-amber-600 dark:text-amber-300"></i>
+                    <span id="study-xp">120 Pts</span>
+                </div>
+
+                <button onclick="toggleSound()" title="Sound" class="p-2 rounded-xl bg-surface-100 dark:bg-surface-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-200/70 dark:hover:bg-slate-700 transition">
+                    <i id="sound-icon" data-lucide="volume-2" class="w-4 h-4"></i>
+                </button>
+
+                <button onclick="toggleDarkMode()" title="Theme" class="p-2 rounded-xl bg-surface-100 dark:bg-surface-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-200/70 dark:hover:bg-slate-700 transition">
+                    <i id="theme-icon" data-lucide="moon" class="w-4 h-4"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Desktop Navigation Tabs -->
+        <div class="hidden md:flex max-w-7xl mx-auto px-6 pb-2 gap-2">
+            <button onclick="switchTab('dashboard')" id="nav-dashboard" class="nav-btn flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold bg-blue-900 text-white shadow-sm transition">
+                <i data-lucide="layout-dashboard" class="w-4 h-4"></i> <span data-i18n="navHome">學習總覽</span>
+            </button>
+            <button onclick="switchTab('tutor')" id="nav-tutor" class="nav-btn flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-slate-800 transition">
+                <i data-lucide="bot" class="w-4 h-4"></i> <span data-i18n="navTutor">AI 學科導師</span>
+            </button>
+            <button onclick="switchTab('flashcards')" id="nav-flashcards" class="nav-btn flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-slate-800 transition">
+                <i data-lucide="layers" class="w-4 h-4"></i> <span data-i18n="navCards">主動回憶記憶卡</span>
+            </button>
+            <button onclick="switchTab('grades')" id="nav-grades" class="nav-btn flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-slate-800 transition">
+                <i data-lucide="calculator" class="w-4 h-4"></i> <span data-i18n="navGrades">學制成績計算機</span>
+            </button>
+            <button onclick="switchTab('focus')" id="nav-focus" class="nav-btn flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-slate-800 transition">
+                <i data-lucide="timer" class="w-4 h-4"></i> <span data-i18n="navFocus">深度專注計時</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Toast Notification Banner -->
+    <div id="toast-box" class="fixed top-20 right-4 z-50 hidden max-w-sm bg-slate-900 text-white border border-blue-400/40 px-4 py-3 rounded-2xl shadow-xl text-sm flex items-center gap-2.5">
+        <i data-lucide="check-circle" class="w-4 h-4 text-emerald-400 shrink-0"></i>
+        <span id="toast-msg"></span>
+    </div>
+
+    <!-- Main Container -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 pt-6">
+
+        <!-- ==================== TAB 1: DASHBOARD ==================== -->
+        <section id="tab-dashboard" class="tab-section space-y-6">
+            <div id="house-banner" class="rounded-2xl p-6 bg-gradient-to-r from-slate-900 via-blue-900 to-indigo-900 text-white shadow-lg border border-blue-400/20 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+                <div>
+                    <div class="inline-flex items-center gap-1.5 text-xs uppercase tracking-wider bg-white/15 px-3 py-1 rounded-full text-blue-100 mb-2">
+                        <i data-lucide="bookmark" class="w-3.5 h-3.5"></i>
+                        <span id="banner-profile-summary">HKDSE • 高中 • Mathematics / English</span>
+                    </div>
+                    <h2 class="text-xl sm:text-2xl font-bold mb-1" data-i18n="welcomeTitle">歡迎回到智慧學習中心</h2>
+                    <p class="text-sm text-blue-100/90" data-i18n="welcomeDesc">運用費曼學習法、主動回憶與科學時間管理，將每一次複習轉化為真實考場上的高分。</p>
+                </div>
+                <button onclick="openOnboardingModal()" class="shrink-0 px-4 py-2.5 rounded-xl bg-white hover:bg-blue-50 text-slate-900 font-bold text-sm shadow transition flex items-center gap-2">
+                    <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>
+                    <span data-i18n="customizeBtn">調整年級、學制與目標</span>
+                </button>
+            </div>
+
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="bg-surface-50 dark:bg-surface-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+                    <div class="flex items-center justify-between text-slate-500 dark:text-slate-400 text-xs mb-1">
+                        <span data-i18n="statGradeLabel">目前加權預測等級</span>
+                        <i data-lucide="award" class="w-4 h-4 text-blue-600"></i>
+                    </div>
+                    <div id="dash-grade" class="text-2xl font-bold text-blue-900 dark:text-blue-300">87.4% (5*)</div>
+                    <div id="dash-system-tag" class="text-xs text-slate-500 mt-1">HKDSE 評分標準</div>
+                </div>
+
+                <div class="bg-surface-50 dark:bg-surface-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+                    <div class="flex items-center justify-between text-slate-500 dark:text-slate-400 text-xs mb-1">
+                        <span data-i18n="statCardsLabel">已掌握記憶卡</span>
+                        <i data-lucide="layers" class="w-4 h-4 text-emerald-600"></i>
+                    </div>
+                    <div id="dash-mastered" class="text-2xl font-bold text-emerald-700 dark:text-emerald-300">2 / 4</div>
+                    <div class="text-xs text-slate-500 mt-1" data-i18n="statCardsSub">主動回憶強化長期記憶</div>
+                </div>
+
+                <div class="bg-surface-50 dark:bg-surface-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+                    <div class="flex items-center justify-between text-slate-500 dark:text-slate-400 text-xs mb-1">
+                        <span data-i18n="statFocusLabel">完成專注時段</span>
+                        <i data-lucide="timer" class="w-4 h-4 text-indigo-600"></i>
+                    </div>
+                    <div id="dash-sessions" class="text-2xl font-bold text-indigo-800 dark:text-indigo-300">3</div>
+                    <div class="text-xs text-slate-500 mt-1" data-i18n="statFocusSub">最高支援 4 小時深度衝刺</div>
+                </div>
+
+                <div class="bg-surface-50 dark:bg-surface-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+                    <div class="flex items-center justify-between text-slate-500 dark:text-slate-400 text-xs mb-1">
+                        <span data-i18n="statTargetLabel">設定目標成績</span>
+                        <i data-lucide="target" class="w-4 h-4 text-purple-600"></i>
+                    </div>
+                    <div id="dash-target-grade" class="text-2xl font-bold text-purple-800 dark:text-purple-300">5** / 90%+</div>
+                    <div id="dash-target-subject" class="text-xs text-slate-500 mt-1 truncate">重點：Mathematics</div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <div class="lg:col-span-2 bg-surface-50 dark:bg-surface-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-lg font-bold flex items-center gap-2">
+                            <i data-lucide="check-square" class="w-5 h-5 text-blue-700 dark:text-blue-400"></i>
+                            <span data-i18n="questTitle">今日學習任務清單</span>
+                        </h3>
+                        <span class="text-xs px-2.5 py-1 rounded-full bg-blue-600/10 dark:bg-blue-400/15 text-blue-900 dark:text-blue-200 font-semibold">+15 Pts / 項</span>
+                    </div>
+
+                    <div class="flex gap-2 mb-4">
+                        <input id="new-task-input" type="text" onkeydown="if(event.key==='Enter') addTask()" data-i18n-placeholder="taskPlaceholder" placeholder="輸入新的讀書計畫或練習題目標..." class="flex-1 px-3.5 py-2.5 rounded-xl bg-surface-100 dark:bg-surface-800 border border-slate-300 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600">
+                        <button onclick="addTask()" class="px-4 py-2.5 rounded-xl bg-blue-900 hover:bg-blue-800 text-white text-sm font-semibold transition shrink-0" data-i18n="addBtn">新增</button>
+                    </div>
+
+                    <ul id="task-list" class="space-y-2.5"></ul>
+                </div>
+
+                <div class="bg-surface-50 dark:bg-surface-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+                    <h3 class="text-lg font-bold flex items-center gap-2">
+                        <i data-lucide="brain" class="w-5 h-5 text-blue-700 dark:text-blue-400"></i>
+                        <span data-i18n="scienceTitle">實證高效提分法則</span>
+                    </h3>
+                    <div class="p-3.5 rounded-xl bg-surface-100 dark:bg-surface-800/80 border border-slate-200 dark:border-slate-700">
+                        <h4 class="font-bold text-sm text-blue-900 dark:text-blue-300 mb-1" data-i18n="sci1Title">1. 費曼技巧 (Feynman Technique)</h4>
+                        <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed" data-i18n="sci1Desc">用最淺白的語言向別人解釋複雜定理；一旦卡住，就代表找到了知識盲點。</p>
+                    </div>
+                    <div class="p-3.5 rounded-xl bg-surface-100 dark:bg-surface-800/80 border border-slate-200 dark:border-slate-700">
+                        <h4 class="font-bold text-sm text-blue-900 dark:text-blue-300 mb-1" data-i18n="sci2Title">2. 主動回憶 (Active Recall)</h4>
+                        <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed" data-i18n="sci2Desc">合上課本自我測驗（使用主動回憶記憶卡），記憶留存率比單純重複劃重點高出 50% 以上。</p>
+                    </div>
+                    <div class="p-3.5 rounded-xl bg-surface-100 dark:bg-surface-800/80 border border-slate-200 dark:border-slate-700">
+                        <h4 class="font-bold text-sm text-blue-900 dark:text-blue-300 mb-1" data-i18n="sci3Title">3. 高權重考試策略 (Exam Triage)</h4>
+                        <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed" data-i18n="sci3Desc">透過成績計算機鎖定佔分最重的考核項目，精準分配衝刺時間以達成目標等級。</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 2: AI STUDY TUTOR ==================== -->
+        <section id="tab-tutor" class="tab-section hidden space-y-4">
+            <div class="bg-surface-50 dark:bg-surface-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-200 dark:border-slate-800">
+                    <div>
+                        <h2 class="text-lg font-bold flex items-center gap-2">
+                            <i data-lucide="bot" class="w-5 h-5 text-blue-700 dark:text-blue-400"></i>
+                            <span data-i18n="tutorTitle">AI 學科導師</span>
+                        </h2>
+                        <p id="tutor-context-hint" class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">已自動套用你的年級、學制與所選語言進行解答</p>
+                    </div>
+                    <div class="flex flex-wrap gap-1.5">
+                        <button onclick="setTutorMode('feynman')" id="mode-feynman" class="tutor-mode-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-blue-900 text-white" data-i18n="modeFeynman">費曼白話解析</button>
+                        <button onclick="setTutorMode('step')" id="mode-step" class="tutor-mode-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-surface-200 dark:bg-surface-800" data-i18n="modeStep">逐步解題引導</button>
+                        <button onclick="setTutorMode('socratic')" id="mode-socratic" class="tutor-mode-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-surface-200 dark:bg-surface-800" data-i18n="modeSocratic">蘇格拉底提問</button>
+                        <button onclick="setTutorMode('quiz')" id="mode-quiz" class="tutor-mode-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-surface-200 dark:bg-surface-800" data-i18n="modeQuiz">考點隨堂測驗</button>
+                    </div>
+                </div>
+
+                <div id="tutor-chat-log" class="my-4 space-y-3 max-h-80 overflow-y-auto pr-1">
+                    <div class="p-3.5 rounded-2xl bg-surface-100 dark:bg-surface-800 text-sm leading-relaxed">
+                        你好！輸入任何想理解的觀念或考題（例如：二次函數配方法、供需彈性、牛頓第二定律），我會依照目前選擇的教學模式為你拆解。
+                    </div>
+                </div>
+
+                <div class="flex gap-2">
+                    <input id="tutor-input" type="text" onkeydown="if(event.key==='Enter') askTutor()" placeholder="輸入你想問的觀念或題目..." class="flex-1 px-3.5 py-2.5 rounded-xl bg-surface-100 dark:bg-surface-800 border border-slate-300 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600">
+                    <button onclick="askTutor()" class="px-4 py-2.5 rounded-xl bg-blue-900 hover:bg-blue-800 text-white text-sm font-semibold transition shrink-0">送出</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 3: FLASHCARDS ==================== -->
+        <section id="tab-flashcards" class="tab-section hidden space-y-4">
+            <div class="bg-surface-50 dark:bg-surface-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-lg font-bold">主動回憶記憶卡</h2>
+                    <span id="card-progress-text" class="text-xs font-semibold text-slate-500">1 / 4</span>
+                </div>
+                <div onclick="flipCard()" class="cursor-pointer min-h-[180px] rounded-2xl bg-surface-100 dark:bg-surface-800 border border-slate-200 dark:border-slate-700 p-6 flex flex-col items-center justify-center text-center transition">
+                    <div id="card-side-label" class="text-xs uppercase tracking-wider text-blue-700 dark:text-blue-300 font-semibold mb-2">正面 • 點擊翻面</div>
+                    <div id="card-content" class="text-lg font-bold">什麼是費曼技巧的第一步？</div>
+                </div>
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex gap-2">
+                        <button onclick="prevCard()" class="px-3.5 py-2 rounded-xl bg-surface-200 dark:bg-surface-800 text-xs font-semibold">上一張</button>
+                        <button onclick="nextCard()" class="px-3.5 py-2 rounded-xl bg-surface-200 dark:bg-surface-800 text-xs font-semibold">下一張</button>
+                    </div>
+                    <button onclick="toggleMasteredCard()" id="btn-master-card" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">標記為已掌握 (+20 Pts)</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 4: GRADE CALCULATOR ==================== -->
+        <section id="tab-grades" class="tab-section hidden space-y-4">
+            <div class="bg-surface-50 dark:bg-surface-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+                <h2 class="text-lg font-bold">跨學制加權成績計算機</h2>
+                <div id="grade-rows" class="space-y-2.5"></div>
+                <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-200 dark:border-slate-800">
+                    <button onclick="addGradeRow()" class="px-3.5 py-2 rounded-xl bg-surface-200 dark:bg-surface-800 text-xs font-semibold">+ 新增科目/項目</button>
+                    <div class="text-sm font-bold">加權平均：<span id="calc-weighted-result" class="text-blue-900 dark:text-blue-300 text-lg">87.4%</span></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 5: FOCUS TIMER ==================== -->
+        <section id="tab-focus" class="tab-section hidden space-y-4">
+            <div class="bg-surface-50 dark:bg-surface-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm text-center space-y-5">
+                <h2 class="text-lg font-bold">深度專注計時器（最長 4 小時）</h2>
+                <div class="flex justify-center gap-2 flex-wrap">
+                    <button onclick="setFocusMinutes(25)" class="px-3 py-1.5 rounded-xl bg-surface-200 dark:bg-surface-800 text-xs font-semibold">25 分鐘</button>
+                    <button onclick="setFocusMinutes(50)" class="px-3 py-1.5 rounded-xl bg-surface-200 dark:bg-surface-800 text-xs font-semibold">50 分鐘</button>
+                    <button onclick="setFocusMinutes(120)" class="px-3 py-1.5 rounded-xl bg-surface-200 dark:bg-surface-800 text-xs font-semibold">2 小時</button>
+                    <button onclick="setFocusMinutes(240)" class="px-3 py-1.5 rounded-xl bg-surface-200 dark:bg-surface-800 text-xs font-semibold">4 小時衝刺</button>
+                </div>
+                <div id="focus-display" class="text-5xl font-extrabold tracking-tight text-blue-900 dark:text-blue-300">25:00</div>
+                <div class="flex justify-center gap-3">
+                    <button onclick="toggleFocusTimer()" id="focus-toggle-btn" class="px-5 py-2.5 rounded-xl bg-blue-900 hover:bg-blue-800 text-white text-sm font-semibold">開始專注</button>
+                    <button onclick="resetFocusTimer()" class="px-4 py-2.5 rounded-xl bg-surface-200 dark:bg-surface-800 text-sm font-semibold">重設</button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Mobile Bottom Navigation -->
+    <nav class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-surface-50/95 dark:bg-surface-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 grid grid-cols-5 py-1.5 text-[11px] font-semibold">
+        <button onclick="switchTab('dashboard')" class="flex flex-col items-center gap-0.5 py-1 text-blue-900 dark:text-blue-300"><i data-lucide="layout-dashboard" class="w-4 h-4"></i>總覽</button>
+        <button onclick="switchTab('tutor')" class="flex flex-col items-center gap-0.5 py-1"><i data-lucide="bot" class="w-4 h-4"></i>導師</button>
+        <button onclick="switchTab('flashcards')" class="flex flex-col items-center gap-0.5 py-1"><i data-lucide="layers" class="w-4 h-4"></i>記憶卡</button>
+        <button onclick="switchTab('grades')" class="flex flex-col items-center gap-0.5 py-1"><i data-lucide="calculator" class="w-4 h-4"></i>成績</button>
+        <button onclick="switchTab('focus')" class="flex flex-col items-center gap-0.5 py-1"><i data-lucide="timer" class="w-4 h-4"></i>專注</button>
+    </nav>
+
+    <!-- Onboarding / Profile Modal -->
+    <div id="onboarding-modal" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-surface-50 dark:bg-surface-900 w-full max-w-md rounded-2xl border border-slate-200 dark:border-slate-800 p-5 space-y-4 shadow-2xl">
+            <div class="flex items-center justify-between">
+                <h3 class="text-base font-bold">設定學制、年級與目標</h3>
+                <button onclick="closeOnboardingModal()" class="p-1 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-800"><i data-lucide="x" class="w-4 h-4"></i></button>
+            </div>
+            <div class="space-y-3 text-sm">
+                <div>
+                    <label class="block text-xs font-semibold mb-1">學制</label>
+                    <select id="prof-system" class="w-full px-3 py-2 rounded-xl bg-surface-100 dark:bg-surface-800 border border-slate-300 dark:border-slate-700">
+                        <option value="HKDSE">HKDSE</option>
+                        <option value="IB">IB Diploma</option>
+                        <option value="US GPA">US GPA (4.0)</option>
+                        <option value="UK A-Level">UK A-Level</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold mb-1">年級</label>
+                    <input id="prof-level" type="text" value="高中" class="w-full px-3 py-2 rounded-xl bg-surface-100 dark:bg-surface-800 border border-slate-300 dark:border-slate-700">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold mb-1">重點科目</label>
+                    <input id="prof-subjects" type="text" value="Mathematics / English" class="w-full px-3 py-2 rounded-xl bg-surface-100 dark:bg-surface-800 border border-slate-300 dark:border-slate-700">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold mb-1">目標成績</label>
+                    <input id="prof-target" type="text" value="5** / 90%+" class="w-full px-3 py-2 rounded-xl bg-surface-100 dark:bg-surface-800 border border-slate-300 dark:border-slate-700">
+                </div>
+            </div>
+            <div class="flex justify-end gap-2 pt-2">
+                <button onclick="closeOnboardingModal()" class="px-4 py-2 rounded-xl bg-surface-200 dark:bg-surface-800 text-xs font-semibold">取消</button>
+                <button onclick="saveProfile()" class="px-4 py-2 rounded-xl bg-blue-900 text-white text-xs font-semibold">儲存設定</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const state = {
+            xp: 120,
+            sound: true,
+            tutorMode: 'feynman',
+            profile: { system: 'HKDSE', level: '高中', subjects: 'Mathematics / English', target: '5** / 90%+' },
+            tasks: [
+                { id: 1, text: '完成 20 道歷屆試題並整理錯題本', done: false },
+                { id: 2, text: '用費曼技巧複習核心公式推導', done: true }
+            ],
+            cards: [
+                { q: '什麼是費曼技巧的第一步？', a: '選擇一個概念，用最簡單的語言假裝教會零基礎的人。', mastered: true },
+                { q: '主動回憶為何比重複劃重點有效？', a: '提取記憶的過程會強化神經連結，並立刻暴露盲點。', mastered: true },
+                { q: '間隔重複的核心原理是什麼？', a: '在即將遺忘前重新提取資訊，拉長記憶衰退曲線。', mastered: false },
+                { q: '考試衝刺時如何分配時間？', a: '優先投入高權重且可快速拉分的題型與章節。', mastered: false }
+            ],
+            cardIdx: 0,
+            cardFlipped: false,
+            grades: [
+                { name: 'Mathematics', score: 90, weight: 50 },
+                { name: 'English', score: 84.8, weight: 50 }
+            ],
+            focusSeconds: 25 * 60,
+            focusRunning: false,
+            focusSessions: 3
+        };
+
+        let focusInterval = null;
+
+        function showToast(msg) {
+            const box = document.getElementById('toast-box');
+            document.getElementById('toast-msg').textContent = msg;
+            box.classList.remove('hidden');
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => box.classList.add('hidden'), 2400);
+        }
+
+        function switchTab(tab) {
+            document.querySelectorAll('.tab-section').forEach(el => el.classList.add('hidden'));
+            document.getElementById(`tab-${tab}`).classList.remove('hidden');
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('bg-blue-900', 'text-white', 'shadow-sm');
+                btn.classList.add('text-slate-700', 'dark:text-slate-200');
+            });
+            const active = document.getElementById(`nav-${tab}`);
+            if (active) {
+                active.classList.add('bg-blue-900', 'text-white', 'shadow-sm');
+                active.classList.remove('text-slate-700', 'dark:text-slate-200');
+            }
+        }
+
+        function toggleDarkMode() {
+            document.documentElement.classList.toggle('dark');
+        }
+
+        function toggleSound() {
+            state.sound = !state.sound;
+            showToast(state.sound ? '音效已開啟' : '音效已靜音');
+        }
+
+        function changeLanguage(lang) {
+            showToast(`已切換語言：${lang}`);
+        }
+
+        function changeHouse(house) {
+            showToast(`已切換主題色：${house}`);
+        }
+
+        function openOnboardingModal() {
+            document.getElementById('prof-system').value = state.profile.system;
+            document.getElementById('prof-level').value = state.profile.level;
+            document.getElementById('prof-subjects').value = state.profile.subjects;
+            document.getElementById('prof-target').value = state.profile.target;
+            document.getElementById('onboarding-modal').classList.remove('hidden');
+        }
+
+        function closeOnboardingModal() {
+            document.getElementById('onboarding-modal').classList.add('hidden');
+        }
+
+        function saveProfile() {
+            state.profile = {
+                system: document.getElementById('prof-system').value,
+                level: document.getElementById('prof-level').value,
+                subjects: document.getElementById('prof-subjects').value,
+                target: document.getElementById('prof-target').value
+            };
+            closeOnboardingModal();
+            renderAll();
+            showToast('學制與目標已更新');
+        }
+
+        function renderTasks() {
+            const list = document.getElementById('task-list');
+            list.innerHTML = state.tasks.map(t => `
+                <li class="flex items-center justify-between p-3 rounded-xl bg-surface-100 dark:bg-surface-800 border border-slate-200 dark:border-slate-700">
+                    <label class="flex items-center gap-2.5 text-sm cursor-pointer">
+                        <input type="checkbox" ${t.done ? 'checked' : ''} onchange="toggleTask(${t.id})" class="rounded">
+                        <span class="${t.done ? 'line-through text-slate-400' : ''}">${t.text}</span>
+                    </label>
+                </li>
+            `).join('');
+        }
+
+        function addTask() {
+            const input = document.getElementById('new-task-input');
+            const val = input.value.trim();
+            if (!val) return;
+            state.tasks.unshift({ id: Date.now(), text: val, done: false });
+            input.value = '';
+            renderTasks();
+        }
+
+        function toggleTask(id) {
+            const t = state.tasks.find(x => x.id === id);
+            if (!t) return;
+            t.done = !t.done;
+            if (t.done) state.xp += 15;
+            renderAll();
+        }
+
+        function setTutorMode(mode) {
+            state.tutorMode = mode;
+            document.querySelectorAll('.tutor-mode-btn').forEach(btn => {
+                btn.classList.remove('bg-blue-900', 'text-white');
+                btn.classList.add('bg-surface-200', 'dark:bg-surface-800');
+            });
+            const active = document.getElementById(`mode-${mode}`);
+            if (active) {
+                active.classList.add('bg-blue-900', 'text-white');
+                active.classList.remove('bg-surface-200', 'dark:bg-surface-800');
+            }
+            showToast(`導師模式：${mode}`);
+        }
+
+        function askTutor() {
+            const input = document.getElementById('tutor-input');
+            const q = input.value.trim();
+            if (!q) return;
+            const log = document.getElementById('tutor-chat-log');
+            const modeLabel = {
+                feynman: '費曼白話解析',
+                step: '逐步解題引導',
+                socratic: '蘇格拉底提問',
+                quiz: '考點隨堂測驗'
+            }[state.tutorMode];
+
+            log.innerHTML += `
+                <div class="p-3 rounded-2xl bg-blue-900 text-white text-sm ml-auto max-w-[85%]">${q}</div>
+                <div class="p-3.5 rounded-2xl bg-surface-100 dark:bg-surface-800 text-sm max-w-[90%]">
+                    <strong>[${modeLabel}・${state.profile.system}]</strong> 針對「${q}」：先拆解核心定義，再連結常見考點與易錯陷阱；試著用自己的話說出關鍵條件，哪一步最容易卡住？
+                </div>
+            `;
+            input.value = '';
+            log.scrollTop = log.scrollHeight;
+        }
+
+        function renderCard() {
+            const card = state.cards[state.cardIdx];
+            document.getElementById('card-progress-text').textContent = `${state.cardIdx + 1} / ${state.cards.length}`;
+            document.getElementById('card-side-label').textContent = state.cardFlipped ? '背面 • 點擊翻回正面' : '正面 • 點擊翻面';
+            document.getElementById('card-content').textContent = state.cardFlipped ? card.a : card.q;
+            document.getElementById('btn-master-card').textContent = card.mastered ? '已掌握 ✓' : '標記為已掌握 (+20 Pts)';
+        }
+
+        function flipCard() { state.cardFlipped = !state.cardFlipped; renderCard(); }
+        function nextCard() { state.cardIdx = (state.cardIdx + 1) % state.cards.length; state.cardFlipped = false; renderCard(); }
+        function prevCard() { state.cardIdx = (state.cardIdx - 1 + state.cards.length) % state.cards.length; state.cardFlipped = false; renderCard(); }
+        function toggleMasteredCard() {
+            const card = state.cards[state.cardIdx];
+            if (!card.mastered) { card.mastered = true; state.xp += 20; }
+            renderAll();
+        }
+
+        function renderGrades() {
+            const container = document.getElementById('grade-rows');
+            container.innerHTML = state.grades.map((g, i) => `
+                <div class="grid grid-cols-3 gap-2">
+                    <input type="text" value="${g.name}" onchange="state.grades[${i}].name=this.value;renderGrades()" class="px-3 py-2 rounded-xl bg-surface-100 dark:bg-surface-800 border border-slate-300 dark:border-slate-700 text-sm">
+                    <input type="number" value="${g.score}" onchange="state.grades[${i}].score=parseFloat(this.value)||0;renderGrades()" class="px-3 py-2 rounded-xl bg-surface-100 dark:bg-surface-800 border border-slate-300 dark:border-slate-700 text-sm">
+                    <input type="number" value="${g.weight}" onchange="state.grades[${i}].weight=parseFloat(this.value)||0;renderGrades()" class="px-3 py-2 rounded-xl bg-surface-100 dark:bg-surface-800 border border-slate-300 dark:border-slate-700 text-sm">
+                </div>
+            `).join('');
+
+            const totalWeight = state.grades.reduce((s, g) => s + g.weight, 0) || 1;
+            const weighted = state.grades.reduce((s, g) => s + g.score * g.weight, 0) / totalWeight;
+            const formatted = `${weighted.toFixed(1)}%`;
+            document.getElementById('calc-weighted-result').textContent = formatted;
+            document.getElementById('dash-grade').textContent = `${formatted} (5*)`;
+        }
+
+        function addGradeRow() {
+            state.grades.push({ name: '新科目', score: 85, weight: 20 });
+            renderGrades();
+        }
+
+        function formatTime(sec) {
+            const h = Math.floor(sec / 3600);
+            const m = Math.floor((sec % 3600) / 60);
+            const s = sec % 60;
+            if (h > 0) return `${h}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+            return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+        }
+
+        function setFocusMinutes(mins) {
+            const capped = Math.min(240, Math.max(1, mins));
+            clearInterval(focusInterval);
+            state.focusRunning = false;
+            document.getElementById('focus-toggle-btn').textContent = '開始專注';
+            state.focusSeconds = capped * 60;
+            document.getElementById('focus-display').textContent = formatTime(state.focusSeconds);
+        }
+
+        function toggleFocusTimer() {
+            const btn = document.getElementById('focus-toggle-btn');
+            if (state.focusRunning) {
+                clearInterval(focusInterval);
+                state.focusRunning = false;
+                btn.textContent = '繼續專注';
+                return;
+            }
+            state.focusRunning = true;
+            btn.textContent = '暫停';
+            focusInterval = setInterval(() => {
+                if (state.focusSeconds > 0) {
+                    state.focusSeconds--;
+                    document.getElementById('focus-display').textContent = formatTime(state.focusSeconds);
+                } else {
+                    clearInterval(focusInterval);
+                    state.focusRunning = false;
+                    state.focusSessions++;
+                    state.xp += 30;
+                    btn.textContent = '開始專注';
+                    renderAll();
+                    showToast('完成一個專注時段！+30 Pts');
+                }
+            }, 1000);
+        }
+
+        function resetFocusTimer() {
+            setFocusMinutes(25);
+        }
+
+        function renderAll() {
+            document.getElementById('study-xp').textContent = `${state.xp} Pts`;
+            document.getElementById('banner-profile-summary').textContent =
+                `${state.profile.system} • ${state.profile.level} • ${state.profile.subjects}`;
+            document.getElementById('dash-system-tag').textContent = `${state.profile.system} 評分標準`;
+            document.getElementById('dash-target-grade').textContent = state.profile.target;
+            document.getElementById('dash-target-subject').textContent = `重點：${state.profile.subjects}`;
+            const masteredCount = state.cards.filter(c => c.mastered).length;
+            document.getElementById('dash-mastered').textContent = `${masteredCount} / ${state.cards.length}`;
+            document.getElementById('dash-sessions').textContent = state.focusSessions;
+            renderTasks();
+            renderCard();
+            renderGrades();
+            lucide.createIcons();
+        }
+
+        renderAll();
+    </script>
+</body>
+</html>
